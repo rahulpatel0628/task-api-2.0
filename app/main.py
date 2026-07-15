@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from app.api.task_api import router
-from models.task import Base
+from app.models.task import Base
 from app.database import engine
 
 Base.metadata.create_all(bind=engine)

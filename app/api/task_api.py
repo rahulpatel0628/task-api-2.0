@@ -19,7 +19,7 @@ def get_services(db: Session = Depends(get_db)):
     return TaskService(repository)
 
 
-@round.get("/tasks")
+@router.get("/tasks")
 def get_tasks(service: TaskService = Depends(get_services)):
     return service.get_all_tasks()
 
