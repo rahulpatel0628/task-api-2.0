@@ -5,7 +5,7 @@ class TaskService():
     def __init__(self, repository):
         self.repository = repository
 
-    def get_all_task(self):
+    def get_all_tasks(self):
         return self.repository.get_all()
     
     def get_task(self,task_id: int):
