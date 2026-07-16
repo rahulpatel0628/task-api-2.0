@@ -1,7 +1,6 @@
 version: "3.9"
 
 services:
-
   db:
     image: postgres:16
 
@@ -22,7 +21,6 @@ services:
       - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
 
   app:
-
     build: .
 
     container_name: task_api
@@ -35,6 +33,11 @@ services:
 
     env_file:
       - .env
+
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      ALGORITHM: ${ALGORITHM}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
 
     volumes:
       - .:/app
