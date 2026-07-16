@@ -1,50 +1,89 @@
-# Task API - Week 3 (FlyRankAI Backend AI Engineer)
+# Task API - Week 3 & Week 4 (FlyRankAI Backend AI Engineer)
 
-A RESTful Task Management API built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, and **Docker**.
+A production-ready RESTful Task Management API built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, **Docker**, and **JWT Authentication**.
 
-This project is the Week 3 assignment for the **Backend AI Engineer Internship at FlyRankAI**. The goal is to replace the in-memory data store from Week 2 with a persistent PostgreSQL database while keeping the service and route layers unchanged using the Repository Pattern.
+This project combines the **Week 3** and **Week 4** assignments for the **Backend AI Engineer Internship at FlyRankAI**.
 
----
-
-## Features
-
-- RESTful CRUD API
-- PostgreSQL Database
-- SQLAlchemy ORM
-- Repository Pattern
-- Service Layer
-- Docker & Docker Compose
-- Environment Variables (.env)
-- Automatic Swagger Documentation
-- Persistent Storage using Docker Volumes
+* **Week 3:** Replace the in-memory repository with PostgreSQL using SQLAlchemy while preserving the Repository Pattern.
+* **Week 4:** Add secure user authentication with password hashing, JWT access tokens, and protected API endpoints.
 
 ---
 
-## Tech Stack
+# Features
 
-- Python 3.11+
-- FastAPI
-- PostgreSQL
-- SQLAlchemy
-- Docker
-- Docker Compose
-- Pydantic
-- Uvicorn
+### Task Management
+
+* RESTful CRUD API
+* PostgreSQL Database
+* SQLAlchemy ORM
+* Repository Pattern
+* Service Layer
+* Docker & Docker Compose
+* Environment Variables (.env)
+* Automatic Swagger Documentation
+* Persistent Storage using Docker Volumes
+
+### Authentication (Week 4)
+
+* User Registration
+* User Login
+* Password Hashing using bcrypt
+* JWT Authentication
+* Protected Endpoints
+* Bearer Token Authorization
+* Proper HTTP Status Codes (401 / 403)
 
 ---
 
-## Project Structure
+# Tech Stack
 
-```
+* Python 3.11+
+* FastAPI
+* PostgreSQL
+* SQLAlchemy
+* Docker
+* Docker Compose
+* Pydantic
+* Uvicorn
+* Passlib (bcrypt)
+* Python-JOSE (JWT)
+* Python Multipart
+* Email Validator
+
+---
+
+# Project Structure
+
+```text
 task-api/
 │
 ├── app/
 │   ├── api/
+│   │   ├── task_api.py
+│   │   └── auth_api.py
+│   │
+│   ├── auth/
+│   │   ├── hashing.py
+│   │   ├── jwt_handler.py
+│   │   └── dependencies.py
+│   │
 │   ├── models/
+│   │   ├── task.py
+│   │   └── user.py
+│   │
 │   ├── repositories/
-│   ├── routes/
+│   │   ├── repository.py
+│   │   ├── postgres.py
+│   │   └── user_repository.py
+│   │
 │   ├── schemas/
+│   │   ├── task.py
+│   │   └── user.py
+│   │
 │   ├── services/
+│   │   ├── task_service.py
+│   │   └── auth_service.py
+│   │
 │   ├── config.py
 │   ├── database.py
 │   └── main.py
@@ -68,6 +107,7 @@ task-api/
 
 ```bash
 git clone https://github.com/rahulpatel0628/task-api.git
+
 cd task-api
 ```
 
@@ -79,6 +119,7 @@ cd task-api
 
 ```bash
 python -m venv venv
+
 venv\Scripts\activate
 ```
 
@@ -86,6 +127,7 @@ venv\Scripts\activate
 
 ```bash
 python3 -m venv venv
+
 source venv/bin/activate
 ```
 
@@ -99,33 +141,37 @@ pip install -r requirements.txt
 
 ---
 
-## Configure Environment Variables
+# Configure Environment Variables
 
 Create a `.env` file.
 
-Example:
-
 ```env
 DATABASE_URL=postgresql://postgres:password@db:5432/taskdb
+
+SECRET_KEY=your_super_secret_key_change_me
+
+ALGORITHM=HS256
+
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
 ---
 
-## Run using Docker (Recommended)
+# Run using Docker
 
-Build and start the application together with PostgreSQL:
+Build and start the application together with PostgreSQL.
 
 ```bash
 docker compose up --build
 ```
 
-The application will be available at:
+Application
 
 ```
 http://localhost:8000
 ```
 
-Swagger UI:
+Swagger UI
 
 ```
 http://localhost:8000/docs
@@ -133,33 +179,82 @@ http://localhost:8000/docs
 
 ---
 
-## API Endpoints
+# API Endpoints
 
-| Method | Endpoint | Description | Response |
-|---------|----------|-------------|----------|
-| GET | `/` | API Information | 200 |
-| GET | `/health` | Health Check | 200 |
-| GET | `/tasks` | Get All Tasks | 200 |
-| GET | `/tasks/{id}` | Get Task by ID | 200 / 404 |
-| POST | `/tasks` | Create Task | 201 |
-| PUT | `/tasks/{id}` | Update Task | 200 / 404 |
-| DELETE | `/tasks/{id}` | Delete Task | 204 / 404 |
+## General
+
+| Method | Endpoint  | Description     |
+| ------ | --------- | --------------- |
+| GET    | `/`       | API Information |
+| GET    | `/health` | Health Check    |
 
 ---
 
-## Example Request
+## Authentication
 
-### Create Task
+| Method | Endpoint         | Description                        |
+| ------ | ---------------- | ---------------------------------- |
+| POST   | `/auth/register` | Register User                      |
+| POST   | `/auth/login`    | Login User                         |
+| GET    | `/auth/me`       | Current Logged-in User (Protected) |
 
-```http
-POST /tasks
+---
+
+## Tasks
+
+| Method | Endpoint      | Description    |
+| ------ | ------------- | -------------- |
+| GET    | `/tasks`      | Get All Tasks  |
+| GET    | `/tasks/{id}` | Get Task by ID |
+| POST   | `/tasks`      | Create Task    |
+| PUT    | `/tasks/{id}` | Update Task    |
+| DELETE | `/tasks/{id}` | Delete Task    |
+
+---
+
+# Authentication Flow
+
+```
+Register
+    │
+    ▼
+Hash Password
+    │
+    ▼
+Store User in PostgreSQL
+    │
+    ▼
+Login
+    │
+    ▼
+Verify Password
+    │
+    ▼
+Generate JWT Token
+    │
+    ▼
+Authorization Header
+Bearer <token>
+    │
+    ▼
+Protected Routes
 ```
 
-Body
+---
+
+# Example Requests
+
+## Register
+
+```http
+POST /auth/register
+```
 
 ```json
 {
-    "title":"Learn Docker"
+    "username":"rahul",
+    "email":"rahul@gmail.com",
+    "password":"rahul123"
 }
 ```
 
@@ -168,24 +263,66 @@ Response
 ```json
 {
     "id":1,
-    "title":"Learn Docker",
-    "done":false
+    "username":"rahul",
+    "email":"rahul@gmail.com"
 }
 ```
 
 ---
 
-## Example curl Command
+## Login
 
-```bash
-curl -X POST http://localhost:8000/tasks \
--H "Content-Type: application/json" \
--d "{\"title\":\"Learn Docker\"}"
+```http
+POST /auth/login
+```
+
+```json
+{
+    "email":"rahul@gmail.com",
+    "password":"rahul123"
+}
+```
+
+Response
+
+```json
+{
+    "access_token":"eyJhbGc...",
+    "token_type":"bearer"
+}
 ```
 
 ---
 
-## Swagger Documentation
+## Access Protected Route
+
+```http
+GET /auth/me
+```
+
+Header
+
+```http
+Authorization: Bearer <access_token>
+```
+
+---
+
+## Create Task
+
+```http
+POST /tasks
+```
+
+```json
+{
+    "title":"Learn FastAPI Authentication"
+}
+```
+
+---
+
+# Swagger Documentation
 
 FastAPI automatically generates interactive API documentation.
 
@@ -193,13 +330,13 @@ Open:
 
 ```
 http://localhost:8000/docs
-
 ```
+
 ---
 
-## Database
+# Database
 
-This project uses **PostgreSQL** running inside Docker.
+This project uses PostgreSQL running inside Docker.
 
 Database initialization is handled automatically using:
 
@@ -207,81 +344,103 @@ Database initialization is handled automatically using:
 sql/init.sql
 ```
 
-Data is stored inside a Docker Volume, so restarting containers does **not** delete existing tasks.
+Data is stored in a Docker Volume, ensuring persistence even after restarting containers.
 
 ---
 
-## Repository Pattern
+# Project Architecture
 
-The application follows a layered architecture.
+```
+                Client
+                   │
+                   ▼
+             FastAPI Routes
+                   │
+                   ▼
+            Service Layer
+                   │
+                   ▼
+         Repository Pattern
+                   │
+                   ▼
+      PostgreSQL + SQLAlchemy
+```
+
+Authentication Flow
 
 ```
 Client
    │
-   ▼
-Routes
+Bearer Token
    │
    ▼
-Service Layer
+JWT Verification
    │
    ▼
-Repository Interface
+User Repository
    │
    ▼
-PostgreSQL Repository
-   │
-   ▼
-PostgreSQL Database
+Protected Endpoint
 ```
-
-Because the service depends only on the repository interface, switching from an in-memory repository to PostgreSQL requires changing only the repository implementation.
 
 ---
 
-## Persistence Test
+# Security
+
+* Passwords are hashed using **bcrypt**
+* JWT Authentication using **python-jose**
+* Protected routes require a valid Bearer Token
+* Plain-text passwords are never stored
+* Proper HTTP responses:
+
+  * 401 Unauthorized
+  * 403 Forbidden
+
+---
+
+# Persistence Test
 
 1. Start the application.
 
-```
+```bash
 docker compose up
 ```
 
-2. Create a task.
+2. Register a user.
 
-3. Verify it exists.
+3. Login and obtain a JWT.
 
-```
-GET /tasks
-```
+4. Create tasks.
 
-4. Stop containers.
+5. Stop containers.
 
-```
+```bash
 docker compose down
 ```
 
-5. Start again.
+6. Start again.
 
-```
+```bash
 docker compose up
 ```
 
-6. Call
+7. Verify:
 
-```
-GET /tasks
-```
-
-The task still exists because PostgreSQL stores data in a Docker Volume.
+* Registered users still exist.
+* Tasks are still available.
+* PostgreSQL data persists through Docker Volumes.
 
 ---
 
-## Learning
+# Learning
 
-During this project, I learned how to integrate FastAPI with PostgreSQL using SQLAlchemy, containerize applications using Docker, manage environment variables securely with `.env`, and implement the Repository Pattern for better separation of concerns. I also learned how Docker volumes provide persistent storage and how Docker Compose simplifies running multiple services together.
+Through this project, I gained hands-on experience building a production-style backend using FastAPI and PostgreSQL. I learned how to design applications using the Repository Pattern and Service Layer, integrate SQLAlchemy ORM, manage environment variables securely with `.env`, and containerize applications using Docker and Docker Compose.
 
+Additionally, I implemented secure authentication using password hashing with bcrypt and JWT-based authorization, learned how to protect API endpoints using dependency injection, and understood the importance of proper authentication flows, HTTP status codes, and secure API design.
 
-## Author
+---
+
+# Author
 
 **Rahul Patel**
 
@@ -293,6 +452,8 @@ LinkedIn: https://www.linkedin.com/in/rahulpatel0628
 
 ---
 
-## License
+# License
 
-This project is created for learning purposes as part of the FlyRankAI Backend AI Engineer Internship.
+This project was created for learning purposes as part of the FlyRankAI Backend AI Engineer Internship.
+
+This README merges the Week 3 and Week 4 work into a single, professional document suitable for your GitHub repository. It reflects both the PostgreSQL migration and the JWT authentication features while keeping the structure clean and ATS/professional-friendly.
